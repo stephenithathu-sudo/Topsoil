@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+# Replace [yourdomain.co.ke] with your actual domain
+Sitemap: https://[yourdomain.co.ke]/sitemap.xml
