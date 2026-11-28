@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products — Topsoil Paving | Precast Concrete Catalogue</title>
+  <meta name="description" content="Browse our full catalogue of precast concrete paving products. Interlocking paving blocks, kerbstones, paving slabs, kerb slabs and concrete blocks.">
+  <link rel="canonical" href="products.html">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+<div id="site-header-placeholder"></div>
+
+<main class="page-content" id="main-content">
+
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+        <span class="breadcrumbs__current">Products</span>
+      </nav>
+      <span class="section-label">Product Catalogue</span>
+      <h1>Precast Concrete Products</h1>
+      <p>Interlocking paving blocks, kerbstones, paving slabs, and concrete blocks — all manufactured for consistent performance.</p>
+    </div>
+  </section>
+
+  <section class="section section--sm">
+    <div class="container">
+
+      <!-- Filter bar -->
+      <div class="filter-bar" role="search" aria-label="Filter products">
+        <div class="filter-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="product-search" class="form-control" placeholder="Search products…" aria-label="Search products" autocomplete="off">
+        </div>
+        <div class="filter-chips" id="category-filters" role="group" aria-label="Filter by category">
+          <button class="filter-chip active" data-category="" aria-pressed="true">All</button>
+        </div>
+        <button class="filter-clear" id="filter-clear" style="display:none" aria-label="Clear all filters">Clear filters</button>
+      </div>
+
+      <div class="results-count" id="results-count" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- Product grid -->
+      <div class="products-grid" id="products-grid" aria-label="Products"></div>
+
+      <!-- Pagination -->
+      <nav class="pagination" id="pagination" aria-label="Products pagination" style="display:none"></nav>
+
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-content">
+        <h2>Can't Find What You Need?</h2>
+        <p>Contact us and we can advise on the best product for your project, or check if a specific product can be sourced.</p>
+        <a href="contact.html" class="btn btn--primary btn--lg">Get in Touch</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="site-footer-placeholder"></div>
+<div class="toast-container" aria-live="polite"></div>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/components.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+const PAGE_SIZE = 12;
+let allProducts = [];
+let filtered = [];
+let currentPage = 1;
+let activeCategory = '';
+let searchQuery = '';
+
+// Read initial filters from URL
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('category')) activeCategory = urlParams.get('category');
+if (urlParams.get('search'))   searchQuery   = urlParams.get('search');
+
+async function init() {
+  const grid = document.getElementById('products-grid');
+  renderSkeletonCards(grid, 6);
+
+  try {
+    allProducts = await getProducts();
+  } catch {
+    grid.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><h3>Could not load products</h3><p>Please check your connection and try again.</p></div>';
+    return;
+  }
+
+  // Build category chips
+  const cats = [...new Set(allProducts.map(p => p.category))];
+  const cfEl = document.getElementById('category-filters');
+  cats.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-chip';
+    btn.dataset.category = cat;
+    btn.textContent = cat;
+    btn.setAttribute('aria-pressed', 'false');
+    cfEl.appendChild(btn);
+  });
+
+  // Set initial UI state
+  if (activeCategory) {
+    cfEl.querySelectorAll('.filter-chip').forEach(b => {
+      const active = b.dataset.category === activeCategory;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+  if (searchQuery) {
+    document.getElementById('product-search').value = searchQuery;
+  }
+
+  applyFilters();
+
+  // Events
+  document.getElementById('product-search').addEventListener('input', e => {
+    searchQuery = e.target.value;
+    currentPage = 1;
+    updateUrl();
+    applyFilters();
+  });
+
+  cfEl.addEventListener('click', e => {
+    const btn = e.target.closest('.filter-chip');
+    if (!btn) return;
+    activeCategory = btn.dataset.category;
+    cfEl.querySelectorAll('.filter-chip').forEach(b => {
+      const a = b === btn;
+      b.classList.toggle('active', a);
+      b.setAttribute('aria-pressed', a ? 'true' : 'false');
+    });
+    currentPage = 1;
+    updateUrl();
+    applyFilters();
+  });
+
+  document.getElementById('filter-clear').addEventListener('click', () => {
+    activeCategory = '';
+    searchQuery = '';
+    document.getElementById('product-search').value = '';
+    cfEl.querySelectorAll('.filter-chip').forEach((b, i) => {
+      b.classList.toggle('active', i === 0);
+      b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    });
+    currentPage = 1;
+    updateUrl();
+    applyFilters();
+  });
+}
+
+function applyFilters() {
+// FIXED
+const matchQ = !q 
+  || (p.name || '').toLowerCase().includes(q)
+  || (p.product_code || '').toLowerCase().includes(q)
+  || (p.short_description || '').toLowerCase().includes(q);
+
+  const hasFilters = activeCategory || searchQuery.trim();
+  document.getElementById('filter-clear').style.display = hasFilters ? '' : 'none';
+  renderResults();
+}
+
+function renderResults() {
+  const grid  = document.getElementById('products-grid');
+  const count = document.getElementById('results-count');
+  count.textContent = `${filtered.length} product${filtered.length !== 1 ? 's' : ''} found`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:56px;height:56px;margin:0 auto 1rem;opacity:.3"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <h3>No products match your search</h3>
+      <p>Try a different search term or <button class="btn btn--ghost" onclick="document.getElementById('filter-clear').click()">clear the filters</button>.</p>
+    </div>`;
+    document.getElementById('pagination').style.display = 'none';
+    return;
+  }
+
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const page  = filtered.slice(start, start + PAGE_SIZE);
+
+  grid.innerHTML = page.map(p => `
+    <article class="card product-card">
+      <div class="product-card__image">
+        <img src="${p.main_image ||p.image_url || 'assets/images/paving-blocks.jpg'}"
+             alt="${p.name}" loading="lazy" width="400" height="300">
+        <span class="product-card__badge">${p.category}</span>
+      </div>
+      <div class="product-card__body">
+        <div class="product-card__category">${p.category}</div>
+        <h2 class="product-card__name">${p.name}</h2>
+        ${p.product_code ? `<div style="font-size:.75rem;color:var(--clr-text-muted);margin-bottom:.5rem">Code: ${p.product_code}</div>` : ''}
+        <p class="product-card__desc">${p.short_description}</p>
+        ${p.dimensions ? `<div class="product-card__spec">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+          ${p.dimensions}
+        </div>` : ''}
+        <div class="product-card__price">
+          ${p.price ? `KES ${p.price} <span style="color:var(--clr-text-muted);font-weight:400;font-size:.8rem">${p.measurement_unit || ''}</span>` : '<span class="quote-label">Request a Quote</span>'}
+        </div>
+        <div class="product-card__actions" style="margin-top:1rem">
+          <a href="${productUrl(p)}" class="btn btn--secondary btn--sm" style="flex:1;justify-content:center">View Details</a>
+          <a href="contact.html?product=${encodeURIComponent(p.name)}" class="btn btn--primary btn--sm" style="flex:1;justify-content:center">Get Quote</a>
+        </div>
+      </div>
+    </article>
+  `).join('');
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const nav        = document.getElementById('pagination');
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  if (totalPages <= 1) { nav.style.display = 'none'; return; }
+  nav.style.display = 'flex';
+  nav.innerHTML = `
+    <button class="pagination-btn" id="pg-prev" aria-label="Previous page" ${currentPage === 1 ? 'disabled' : ''}>‹</button>
+    ${Array.from({length: totalPages}, (_, i) => `
+      <button class="pagination-btn ${currentPage === i+1 ? 'active' : ''}" data-page="${i+1}" aria-label="Page ${i+1}" aria-current="${currentPage === i+1 ? 'page' : 'false'}">${i+1}</button>
+    `).join('')}
+    <button class="pagination-btn" id="pg-next" aria-label="Next page" ${currentPage === totalPages ? 'disabled' : ''}>›</button>
+  `;
+  nav.querySelectorAll('[data-page]').forEach(btn => {
+    btn.addEventListener('click', () => { currentPage = parseInt(btn.dataset.page); renderResults(); window.scrollTo({top:0,behavior:'smooth'}); });
+  });
+  document.getElementById('pg-prev').addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderResults(); } });
+  document.getElementById('pg-next').addEventListener('click', () => { if (currentPage < totalPages) { currentPage++; renderResults(); } });
+}
+
+function updateUrl() {
+  const p = new URLSearchParams();
+  if (activeCategory) p.set('category', activeCategory);
+  if (searchQuery.trim()) p.set('search', searchQuery.trim());
+  history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+}
+
+init();
+</script>
+</body>
+</html>

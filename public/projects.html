@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projects — Topsoil Paving | Our Work</title>
+  <meta name="description" content="Browse completed paving projects by Topsoil Paving. Residential driveways, commercial car parks, road infrastructure, and estate pathways across Nairobi.">
+  <link rel="canonical" href="projects.html">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+<div id="site-header-placeholder"></div>
+
+<main class="page-content" id="main-content">
+
+  <section class="page-hero page-hero--dark">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="index.html" style="color:rgba(255,255,255,.6)">Home</a>
+        <span class="breadcrumbs__sep" style="color:rgba(255,255,255,.4)">›</span>
+        <span class="breadcrumbs__current" style="color:rgba(255,255,255,.9)">Projects</span>
+      </nav>
+      <span class="section-label">Our Work</span>
+      <h1>Projects Portfolio</h1>
+      <p>A selection of projects where our precast paving products have been used. All project photography and details shown are sample content — replace with actual company projects.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+
+      <!-- Category filters -->
+      <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:2.5rem" role="group" aria-label="Filter by project type" id="project-filters">
+        <button class="filter-chip active" data-category="" aria-pressed="true">All Projects</button>
+      </div>
+
+      <div class="results-count" id="results-count" aria-live="polite"></div>
+
+      <!-- Projects grid -->
+      <div class="projects-grid" id="projects-grid" aria-label="Projects"></div>
+
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-content">
+        <h2>Planning a Project?</h2>
+        <p>Tell us about your paving project and we can help you identify suitable products and get pricing.</p>
+        <a href="contact.html" class="btn btn--primary btn--lg">Request a Quote</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="site-footer-placeholder"></div>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/components.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+let allProjects = [];
+let activeCategory = getQueryParam('category') || '';
+
+async function init() {
+  const grid = document.getElementById('projects-grid');
+  grid.innerHTML = Array(4).fill(`
+    <div style="border-radius:var(--radius-lg);overflow:hidden;aspect-ratio:4/3" class="skeleton" aria-hidden="true"></div>`).join('');
+
+  try {
+    allProjects = await getProjects();
+  } catch {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h3>Projects could not be loaded</h3><p>Please try again later.</p></div>';
+    return;
+  }
+
+  // Build category chips
+  const cats = [...new Set(allProjects.map(p => p.category))];
+  const filters = document.getElementById('project-filters');
+  cats.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-chip';
+    btn.dataset.category = cat;
+    btn.textContent = cat;
+    btn.setAttribute('aria-pressed', 'false');
+    filters.appendChild(btn);
+  });
+
+  if (activeCategory) {
+    filters.querySelectorAll('.filter-chip').forEach(b => {
+      const a = b.dataset.category === activeCategory;
+      b.classList.toggle('active', a);
+      b.setAttribute('aria-pressed', a ? 'true' : 'false');
+    });
+  }
+
+  filters.addEventListener('click', e => {
+    const btn = e.target.closest('.filter-chip');
+    if (!btn) return;
+    activeCategory = btn.dataset.category;
+    filters.querySelectorAll('.filter-chip').forEach(b => {
+      const a = b === btn;
+      b.classList.toggle('active', a);
+      b.setAttribute('aria-pressed', a ? 'true' : 'false');
+    });
+    render();
+  });
+
+  render();
+}
+
+function render() {
+  const filtered = activeCategory ? allProjects.filter(p => p.category === activeCategory) : allProjects;
+  document.getElementById('results-count').textContent = `${filtered.length} project${filtered.length !== 1 ? 's' : ''}`;
+
+  const grid = document.getElementById('projects-grid');
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <h3>No projects in this category</h3>
+      <p>Try selecting a different category.</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => `
+    <article>
+      <a href="${projectUrl(p)}" class="project-card" aria-label="View project: ${p.title}">
+        <img src="${p.cover_image}" alt="${p.title}" loading="lazy" width="400" height="300">
+        <div class="project-card__overlay">
+          <div class="project-card__category">${p.category}</div>
+          <div class="project-card__title">${p.title}</div>
+          ${p.location ? `<div class="project-card__location">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:.25rem"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            ${p.location}
+            ${p.completion_date ? `· ${p.completion_date}` : ''}
+          </div>` : ''}
+        </div>
+      </a>
+    </article>
+  `).join('');
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services — Topsoil Paving</title>
+  <meta name="description" content="Precast concrete product supply, site delivery, and technical consultation services from Topsoil Paving, Nairobi.">
+  <link rel="canonical" href="services.html">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+<div id="site-header-placeholder"></div>
+
+<main class="page-content" id="main-content">
+
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="breadcrumbs__sep">›</span>
+        <span class="breadcrumbs__current">Services</span>
+      </nav>
+      <span class="section-label">What We Do</span>
+      <h1>Our Services</h1>
+      <p>We manufacture and supply precast concrete paving products. The services below support the supply and specification process.</p>
+    </div>
+  </section>
+
+  <!-- Services detail -->
+  <section class="section">
+    <div class="container">
+      <div id="services-list"></div>
+    </div>
+  </section>
+
+  <!-- Product link -->
+  <section class="section section--grey">
+    <div class="container">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center">
+        <div>
+          <span class="section-label">Our Products</span>
+          <h2 class="section-title">Browse the Full Product Catalogue</h2>
+          <p style="color:var(--clr-text-muted);line-height:1.75;margin-bottom:2rem">Our catalogue covers interlocking paving blocks, kerbstones, paving slabs, kerb slabs, and concrete blocks — all manufactured for consistent specification and performance.</p>
+          <a href="products.html" class="btn btn--primary btn--lg">View Products</a>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <img src="assets/images/interlocking-black.jpg" alt="Interlocking paving blocks" loading="lazy" width="300" height="200" style="border-radius:var(--radius-lg);object-fit:cover;width:100%;height:200px">
+          <img src="assets/images/kerb-slabs.jpg" alt="Kerb slabs" loading="lazy" width="300" height="200" style="border-radius:var(--radius-lg);object-fit:cover;width:100%;height:200px;margin-top:1.5rem">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-content">
+        <h2>Ready to Discuss Your Project?</h2>
+        <p>Tell us what you need. Our team can help you select the right products and arrange supply.</p>
+        <a href="contact.html" class="btn btn--primary btn--lg">Request a Quote</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="site-footer-placeholder"></div>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/components.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+const SERVICE_ICONS = {
+  supply:  `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>`,
+  delivery:`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+  consult: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>`
+};
+
+(async () => {
+  const services = await getServices();
+  const list = document.getElementById('services-list');
+  list.innerHTML = services.map((s, i) => `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start;padding-block:3rem;${i > 0 ? 'border-top:1px solid var(--clr-border)' : ''}">
+      <div style="${i % 2 === 1 ? 'order:2' : ''}">
+        <div class="service-card__icon" style="margin-bottom:1.5rem">${SERVICE_ICONS[s.icon] || SERVICE_ICONS.supply}</div>
+        <span class="section-label">${s.slug}</span>
+        <h2 style="font-size:clamp(1.375rem,2.5vw,1.875rem);font-weight:800;margin-bottom:1rem">${s.title}</h2>
+        <p style="color:var(--clr-text-muted);line-height:1.75;margin-bottom:1.5rem">${s.description}</p>
+        ${s.what_to_expect?.length ? `
+          <h3 style="font-size:.9rem;font-weight:700;margin-bottom:.75rem;color:var(--clr-charcoal)">What to expect:</h3>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem">
+            ${s.what_to_expect.map(item => `
+              <li style="display:flex;align-items:flex-start;gap:.625rem;font-size:.9rem;color:var(--clr-text-muted)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--clr-orange)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:.1rem"><polyline points="20,6 9,17 4,12"/></svg>
+                ${item}
+              </li>`).join('')}
+          </ul>` : ''}
+        <div style="margin-top:2rem">
+          <a href="contact.html" class="btn btn--primary">Enquire About This Service</a>
+        </div>
+      </div>
+      <div style="${i % 2 === 1 ? 'order:1' : ''}">
+        <div style="background:var(--clr-grey-200);border-radius:var(--radius-xl);aspect-ratio:4/3;overflow:hidden">
+          <img src="assets/images/${i === 0 ? 'paving-blocks' : i === 1 ? 'kerb-slabs' : 'kerbstones'}.jpg"
+               alt="${s.title}"
+               loading="lazy"
+               width="600" height="400"
+               style="width:100%;height:100%;object-fit:cover">
+        </div>
+      </div>
+    </div>
+  `).join('');
+})();
+</script>
+</body>
+</html>
