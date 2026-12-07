@@ -159,11 +159,16 @@ async function init() {
 }
 
 function applyFilters() {
-// FIXED
-const matchQ = !q 
-  || (p.name || '').toLowerCase().includes(q)
-  || (p.product_code || '').toLowerCase().includes(q)
-  || (p.short_description || '').toLowerCase().includes(q);
+  const query = searchQuery.trim().toLowerCase();
+  filtered = allProducts.filter(product => {
+    const matchesCategory = !activeCategory || product.category === activeCategory;
+    const matchesQuery = !query || [
+      product.name,
+      product.product_code,
+      product.short_description
+    ].some(value => String(value || '').toLowerCase().includes(query));
+    return matchesCategory && matchesQuery;
+  });
 
   const hasFilters = activeCategory || searchQuery.trim();
   document.getElementById('filter-clear').style.display = hasFilters ? '' : 'none';

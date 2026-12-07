@@ -4,65 +4,77 @@
  * Global behaviours: header scroll, mobile nav, WhatsApp, toasts.
  */
 
-// ── Header scroll behaviour ────────────────────────────────────
-(function () {
-  const header = document.querySelector('.site-header');
-  if (!header) return;
-  const onScroll = () => {
-    header.classList.toggle('scrolled', window.scrollY > 10);
-  };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-})();
+document.addEventListener('DOMContentLoaded', () => {
+  // ── Header scroll behaviour ────────────────────────────────────
+  (function () {
+    const header = document.querySelector('.site-header');
+    if (!header) return;
+    const onScroll = () => {
+      header.classList.toggle('scrolled', window.scrollY > 10);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
 
-// ── Active nav link ────────────────────────────────────────────
-(function () {
-  const links = document.querySelectorAll('.nav-link, .mobile-nav-link');
-  const page = location.pathname.split('/').pop() || 'index.html';
-  links.forEach(link => {
-    const href = link.getAttribute('href');
-    if (href && (href === page || href.startsWith(page.replace('.html', '')))) {
-      link.classList.add('active');
+  // ── Active nav link ────────────────────────────────────────────
+  (function () {
+    const links = document.querySelectorAll('.nav-link, .mobile-nav-link');
+    const page = location.pathname.split('/').pop() || 'index.html';
+    links.forEach(link => {
+      const href = link.getAttribute('href');
+      if (href && (href === page || href.startsWith(page.replace('.html', '')))) {
+        link.classList.add('active');
+      }
+    });
+  })();
+
+  // ── Mobile nav ─────────────────────────────────────────────────
+  (function () {
+    const toggle  = document.getElementById('menu-toggle');
+    const closeBtn= document.getElementById('mobile-nav-close');
+    const overlay = document.getElementById('mobile-nav-overlay');
+    const nav     = document.getElementById('mobile-nav');
+    if (!toggle || !nav) return;
+
+    function open() {
+      nav.classList.add('open');
+      nav.setAttribute('aria-hidden', 'false');
+      toggle.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      closeBtn?.focus();
     }
-  });
-})();
+    function close(restoreFocus = true) {
+      nav.classList.remove('open');
+      nav.setAttribute('aria-hidden', 'true');
+      toggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      if (restoreFocus) toggle.focus();
+    }
 
-// ── Mobile nav ─────────────────────────────────────────────────
-(function () {
-  const toggle  = document.getElementById('menu-toggle');
-  const closeBtn= document.getElementById('mobile-nav-close');
-  const overlay = document.getElementById('mobile-nav-overlay');
-  const nav     = document.getElementById('mobile-nav');
-  if (!toggle || !nav) return;
+    toggle.addEventListener('click', open);
+    closeBtn?.addEventListener('click', () => close());
+    overlay?.addEventListener('click', () => close());
+    nav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => close(false));
+    });
 
-  function open() {
-    nav.classList.add('open');
-    document.body.style.overflow = 'hidden';
-    closeBtn?.focus();
-  }
-  function close() {
-    nav.classList.remove('open');
-    document.body.style.overflow = '';
-    toggle.focus();
-  }
+    nav.addEventListener('keydown', e => {
+      if (e.key === 'Escape') close();
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 860 && nav.classList.contains('open')) close(false);
+    }, { passive: true });
+  })();
 
-  toggle.addEventListener('click', open);
-  closeBtn?.addEventListener('click', close);
-  overlay?.addEventListener('click', close);
-
-  nav.addEventListener('keydown', e => {
-    if (e.key === 'Escape') close();
-  });
-})();
-
-// ── WhatsApp float ─────────────────────────────────────────────
-(function () {
-  const wa = document.querySelector('.whatsapp-float');
-  if (!wa) return;
-  const number = wa.dataset.number || '[+254XXXXXXXXX]';
-  const message = wa.dataset.message || 'Hello, I would like to enquire about your paving products.';
-  wa.href = `https://wa.me/${number.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
-})();
+  // ── WhatsApp float ─────────────────────────────────────────────
+  (function () {
+    const wa = document.querySelector('.whatsapp-float');
+    if (!wa) return;
+    const number = wa.dataset.number || '[+254XXXXXXXXX]';
+    const message = wa.dataset.message || 'Hello, I would like to enquire about your paving products.';
+    wa.href = `https://wa.me/${number.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+  })();
+});
 
 // ── Toast notifications ────────────────────────────────────────
 const Toast = (() => {
