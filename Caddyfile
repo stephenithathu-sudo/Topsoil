@@ -1,0 +1,13 @@
+:8080 {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy topsoiladmincms.railway.internal:8080
+	}
+
+	handle {
+		root * /srv
+		try_files {path} {path}.html
+		file_server
+	}
+}
