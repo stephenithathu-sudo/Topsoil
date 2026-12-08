@@ -5,6 +5,10 @@
 		reverse_proxy topsoiladmincms.railway.internal:8080
 	}
 
+	handle /admin /admin/* {
+		reverse_proxy topsoiladmincms.railway.internal:8080
+	}
+
 	handle {
 		root * /srv
 		try_files {path} {path}.html
